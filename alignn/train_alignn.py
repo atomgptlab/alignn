@@ -9,6 +9,7 @@ import csv
 import sys
 import json
 import zipfile
+from alignn.checkpoint import load_checkpoint
 from alignn.data import get_train_val_loaders
 from alignn.train import train_dgl
 from alignn.config import TrainingConfig
@@ -399,7 +400,7 @@ def train_for_folder(
             print("Rest config", tmp)
             print("model", model)
             model.load_state_dict(
-                torch.load(restart_model_path, map_location=device)
+                load_checkpoint(restart_model_path, map_location=device)
             )
             model = model.to(device)
 

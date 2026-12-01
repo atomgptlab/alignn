@@ -37,6 +37,7 @@ import numpy as np
 import torch
 from torch import nn
 
+from alignn.checkpoint import load_checkpoint
 from alignn.models.alignn_atomwise_pure import (
     ALIGNNAtomWisePure,
     ALIGNNAtomWisePureConfig,
@@ -83,7 +84,7 @@ def build_model(
         # alignn_atomwise_pure, so weights are state-dict compatible.
         mcfg = dict(mcfg, name="alignn_atomwise_pure")
     model = ALIGNNAtomWisePure(ALIGNNAtomWisePureConfig(**mcfg))
-    state = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
+    state = load_checkpoint(checkpoint_path, map_location="cpu")
     if isinstance(state, dict) and "state_dict" in state:
         state = state["state_dict"]
     # Drop any previously-saved species table — it'll be rebuilt fresh.

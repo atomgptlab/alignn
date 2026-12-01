@@ -19,6 +19,7 @@ from typing import Dict, Iterable, List, Optional
 import numpy as np
 import torch
 
+from alignn.checkpoint import load_checkpoint
 from alignn.inverse.data import Normalizer
 from alignn.inverse.denoiser import dense_pair_index
 from alignn.inverse.diffusion import (
@@ -254,7 +255,7 @@ def denoiser_config_from_run(cfg: Dict) -> Dict:
 
 def load_model(checkpoint_path, device, use_ema: bool = True):
     """Load an ALIGNN-CSP checkpoint into a ready-to-sample model."""
-    ckpt = torch.load(checkpoint_path, map_location=device, weights_only=False)
+    ckpt = load_checkpoint(checkpoint_path, map_location=device)
     cfg = ckpt["config"]
     model = ALIGNNCSP(
         denoiser_config=denoiser_config_from_run(cfg),

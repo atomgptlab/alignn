@@ -13,6 +13,7 @@ import sys
 import json
 import argparse
 from jarvis.core.atoms import Atoms
+from alignn.checkpoint import load_checkpoint
 from alignn.graphs import Graph
 from jarvis.db.jsonutils import loadjson, dumpjson
 import pandas as pd
@@ -316,9 +317,7 @@ def get_figshare_model(model_name="jv_formation_energy_peratom_alignn"):
         with open(filename, "wb") as f:
             f.write(data)
         model.load_state_dict(
-            torch.load(filename, map_location=device, weights_only=False)[
-                "model"
-            ]
+            load_checkpoint(filename, map_location=device)["model"]
         )
         model.to(device)
         model.eval()
@@ -330,7 +329,7 @@ def get_figshare_model(model_name="jv_formation_energy_peratom_alignn"):
         with open(filename, "wb") as f:
             f.write(data)
         model.load_state_dict(
-            torch.load(filename, map_location=device, weights_only=False)
+            load_checkpoint(filename, map_location=device)
         )
         model.to(device)
         model.eval()
@@ -368,10 +367,8 @@ def load_pure_torch_model(model_dir, device="cpu"):
     config = loadjson(os.path.join(model_dir, "config.json"))
     mcfg = dict(config["model"])
     name = mcfg.get("name", "alignn_atomwise_pure")
-    state = torch.load(
-        os.path.join(model_dir, "best_model.pt"),
-        map_location=device,
-        weights_only=False,
+    state = load_checkpoint(
+        os.path.join(model_dir, "best_model.pt"), map_location=device
     )
     if isinstance(state, dict) and "model" in state:
         state = state["model"]
@@ -517,7 +514,7 @@ def get_prediction(
         model_path = os.path.join(model_name, "best_model.pt")
         tmp = ALIGNNAtomWiseConfig(**config["model"])
         model = ALIGNNAtomWise(tmp)
-        model.load_state_dict(torch.load(model_path, map_location=device))
+        model.load_state_dict(load_checkpoint(model_path, map_location=device))
         model = model.to(device)
         print(model)
     else:
