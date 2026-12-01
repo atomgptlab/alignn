@@ -10,6 +10,7 @@ from jarvis.db.figshare import data as jdata
 from tqdm import tqdm
 import math
 from jarvis.db.jsonutils import dumpjson
+from alignn.checkpoint import load_checkpoint
 
 try:
     from dgl.dataloading import GraphDataLoader
@@ -199,9 +200,11 @@ def get_train_val_loaders(
         print("Loading from saved file...")
         print("Make sure all the DataLoader params are same.")
         print("This module is made for debugging only.")
-        train_loader = torch.load(train_sample)
-        val_loader = torch.load(val_sample)
-        test_loader = torch.load(test_sample)
+        # Saved DataLoader objects are full pickles, written by an earlier
+        # run with save_dataloader. Only load files you wrote yourself.
+        train_loader = load_checkpoint(train_sample, trusted=True)
+        val_loader = load_checkpoint(val_sample, trusted=True)
+        test_loader = load_checkpoint(test_sample, trusted=True)
         if train_loader.pin_memory != pin_memory:
             train_loader.pin_memory = pin_memory
         if test_loader.pin_memory != pin_memory:

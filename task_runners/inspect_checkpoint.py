@@ -65,9 +65,9 @@ def load_config(target: str) -> dict:
                 return json.loads((path / name).read_text())
         path = path / "best_model.pt"
     if path.suffix == ".pt" and path.exists():
-        import torch
+        from alignn.checkpoint import load_checkpoint
 
-        ckpt = torch.load(path, map_location="cpu", weights_only=False)
+        ckpt = load_checkpoint(path, map_location="cpu")
         return ckpt.get("config", {})
     if path.exists():
         return json.loads(path.read_text())
@@ -82,11 +82,9 @@ def load_config(target: str) -> dict:
     ckpt_path = _find(paths, "best_model.pt")
     if not ckpt_path:
         raise FileNotFoundError(f"no config or checkpoint for {target!r}")
-    import torch
+    from alignn.checkpoint import load_checkpoint
 
-    return torch.load(ckpt_path, map_location="cpu", weights_only=False).get(
-        "config", {}
-    )
+    return load_checkpoint(ckpt_path, map_location="cpu").get("config", {})
 
 
 def _find(paths, name: str):

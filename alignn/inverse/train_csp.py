@@ -12,6 +12,7 @@ from typing import Dict, Optional
 import torch
 from torch.utils.data import DataLoader
 
+from alignn.checkpoint import load_checkpoint
 from alignn.inverse.ablations import ABLATIONS, ablation_config, describe
 from alignn.inverse.angles import (
     angle_denoising_loss,
@@ -344,9 +345,7 @@ def main():
         # standardisation buffers must come from *this* dataset, not from the
         # pretraining run (where the property column was a placeholder), so
         # they are restored after loading.
-        ckpt = torch.load(
-            args.init_from, map_location=device, weights_only=False
-        )
+        ckpt = load_checkpoint(args.init_from, map_location=device)
         state = ckpt.get("ema") or ckpt["model"]
         keep = {
             k: v.clone()
