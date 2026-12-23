@@ -14,6 +14,7 @@ setuptools.setup(
     author="Kamal Choudhary",
     author_email="drkamal@jhu.edu",
     description="alignn",
+    license="Apache-2.0",
     install_requires=[
         # "numpy<2.0",
         # "numpy>=1.19.5,<2.0.0",
@@ -57,7 +58,7 @@ setuptools.setup(
     },
     classifiers=[
         "Programming Language :: Python :: 3",
-        "License :: OSI Approved :: MIT License",
+        "License :: OSI Approved :: Apache Software License",
         "Operating System :: OS Independent",
     ],
     python_requires=">=3.9",
