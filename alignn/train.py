@@ -10,6 +10,7 @@ from sklearn.metrics import mean_absolute_error
 import pickle as pk
 import numpy as np
 from torch import nn
+from alignn.checkpoint import load_checkpoint, plain_state
 from alignn.data import get_train_val_loaders
 from alignn.config import TrainingConfig
 from alignn.models.alignn_atomwise import ALIGNNAtomWise
@@ -355,7 +356,7 @@ def train_dgl(
         if config.resume_checkpoint:
             state_path = os.path.join(config.output_dir, "current_state.pt")
             if os.path.exists(state_path):
-                ckpt = torch.load(state_path, map_location=device)
+                ckpt = load_checkpoint(state_path, map_location=device)
                 optimizer.load_state_dict(ckpt["optimizer"])
                 scheduler.load_state_dict(ckpt["scheduler"])
                 best_loss = ckpt.get("best_loss", best_loss)
@@ -694,7 +695,8 @@ def train_dgl(
                     {
                         "epoch": e + 1,
                         "optimizer": optimizer.state_dict(),
-                        "scheduler": scheduler.state_dict(),
+                        # no bound methods, so the file loads safely
+                        "scheduler": plain_state(scheduler.state_dict()),
                         # this epoch's val loss is compared with
                         # best_loss only below, so count it here too or a
                         # resumed run restores a best one epoch stale
@@ -808,7 +810,7 @@ def train_dgl(
                     cand_path, cand_loss = ema_path, best_ema_loss
                 if os.path.exists(cand_path):
                     _unwrap(net).load_state_dict(
-                        torch.load(cand_path, map_location=device)
+                        load_checkpoint(cand_path, map_location=device)
                     )
                     print(
                         "Loaded",

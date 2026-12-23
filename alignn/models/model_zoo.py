@@ -15,6 +15,7 @@ from typing import Callable, Dict, List, Optional
 import torch
 from torch import nn
 
+from alignn.checkpoint import load_checkpoint
 from alignn.models.alignn_atomwise_pure import (
     ALIGNNAtomWisePure,
     ALIGNNAtomWisePureConfig,
@@ -183,7 +184,7 @@ class ModelZoo(nn.Module):
         for name, path in ckpts.items():
             cfg = configs.get(name, ALIGNNAtomWisePureConfig(name=name))
             model = ALIGNNAtomWisePure(cfg)
-            state = torch.load(path, map_location=map_location)
+            state = load_checkpoint(path, map_location=map_location)
             if isinstance(state, dict) and "model" in state:
                 state = state["model"]
             model.load_state_dict(state)
@@ -240,10 +241,8 @@ class LazyModelZoo(ModelZoo):
             raise KeyError(name)
         entry = self._lazy[name]
         model = ALIGNNAtomWisePure(entry["config"])
-        state = torch.load(
-            entry["checkpoint"],
-            map_location=self._map_location,
-            weights_only=False,
+        state = load_checkpoint(
+            entry["checkpoint"], map_location=self._map_location
         )
         if isinstance(state, dict) and "model" in state:
             state = state["model"]

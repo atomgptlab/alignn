@@ -24,6 +24,7 @@ import torch
 from ase import Atoms as AseAtoms
 from jarvis.core.atoms import ase_to_atoms as ase_to_jarvis
 
+from alignn.checkpoint import load_checkpoint
 from alignn.graphs import Graph
 from alignn.torch_graph_builder import torchgraph_from_dgl
 from alignn.models.alignn_atomwise_pure import (
@@ -47,8 +48,7 @@ def load_pure_model(model_dir: str, device, dtype=torch.float32):
         mcfg["stresswise_weight"] = 0.01
     cfg = ALIGNNAtomWisePureConfig(**mcfg)
     model = ALIGNNAtomWisePure(cfg)
-    sd = torch.load(f"{model_dir}/best_model.pt", map_location=device,
-                    weights_only=False)
+    sd = load_checkpoint(f"{model_dir}/best_model.pt", map_location=device)
     if isinstance(sd, dict) and "model" in sd:
         sd = sd["model"]
     missing, unexpected = model.load_state_dict(sd, strict=False)

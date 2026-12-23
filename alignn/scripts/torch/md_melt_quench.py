@@ -20,6 +20,7 @@ from ase.build import bulk
 from ase.data import atomic_masses
 from ase.io import write as ase_write
 
+from alignn.checkpoint import load_checkpoint
 from alignn.models.alignn_atomwise_pure import (
     ALIGNNAtomWisePure, ALIGNNAtomWisePureConfig,
 )
@@ -40,7 +41,7 @@ def build_model(model_dir: str | None, device, dtype):
         mcfg = {**mcfg, "name": "alignn_atomwise_pure"}
         model = ALIGNNAtomWisePure(ALIGNNAtomWisePureConfig(**mcfg))
         sd_path = os.path.join(model_dir, "best_model.pt")
-        sd = torch.load(sd_path, map_location=device, weights_only=False)
+        sd = load_checkpoint(sd_path, map_location=device)
         if isinstance(sd, dict) and "model" in sd:
             sd = sd["model"]
         missing, unexpected = model.load_state_dict(sd, strict=False)

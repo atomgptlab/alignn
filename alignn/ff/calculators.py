@@ -25,6 +25,7 @@ from tqdm import tqdm
 import torch
 from jarvis.core.utils import get_cache_dir
 from alignn.cache import check_model_cache
+from alignn.checkpoint import load_checkpoint
 from alignn.registry import figshare_ff_models, figshare_prop_models
 
 # Reference: https://doi.org/10.1039/D2DD00096B
@@ -278,18 +279,16 @@ class AlignnAtomwiseCalculator(ase.calculators.calculator.Calculator):
             )
             if "atomwise" in self.config["model"]["name"]:
                 model.load_state_dict(
-                    torch.load(
+                    load_checkpoint(
                         os.path.join(path, model_filename),
                         map_location=self.device,
-                        weights_only=False,
                     )
                 )
             else:
                 model.load_state_dict(
-                    torch.load(
+                    load_checkpoint(
                         os.path.join(path, model_filename),
                         map_location=self.device,
-                        weights_only=False,
                     )["model"]
                 )
             model.to(self.device)
@@ -480,10 +479,9 @@ class iAlignnAtomwiseCalculator(ase.calculators.calculator.Calculator):
             ff_config["model"]["stresswise_weight"] = 0.1
         ff_model = ALIGNNAtomWise(ALIGNNAtomWiseConfig(**ff_config["model"]))
         ff_model.load_state_dict(
-            torch.load(
+            load_checkpoint(
                 os.path.join(ff_path, ff_model_filename),
                 map_location=self.device,
-                weights_only=False,
             )
         )
         ff_model.eval()
@@ -503,10 +501,9 @@ class iAlignnAtomwiseCalculator(ase.calculators.calculator.Calculator):
             ALIGNNAtomWiseConfig(**prop_config["model"])
         )
         prop_model.load_state_dict(
-            torch.load(
+            load_checkpoint(
                 os.path.join(prop_path, prop_model_filename),
                 map_location=self.device,
-                weights_only=False,
             )
         )
         prop_model.eval()

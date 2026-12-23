@@ -40,6 +40,7 @@ import numpy as np
 import torch
 from torch import Tensor, nn
 
+from alignn.checkpoint import load_checkpoint
 from alignn.models.alignn_atomwise_pure import (
     ALIGNNAtomWisePure,
     ALIGNNAtomWisePureConfig,
@@ -129,7 +130,7 @@ def build_model(checkpoint: Path, config: Path, atom_features: str):
     mcfg = cfg["model"] if "model" in cfg else cfg
     mcfg = dict(mcfg, name="alignn_atomwise_pure")
     model = ALIGNNAtomWisePure(ALIGNNAtomWisePureConfig(**mcfg))
-    state = torch.load(checkpoint, map_location="cpu", weights_only=False)
+    state = load_checkpoint(checkpoint, map_location="cpu")
     if isinstance(state, dict) and "state_dict" in state:
         state = state["state_dict"]
     state = {k: v for k, v in state.items() if k != "_species_table"}

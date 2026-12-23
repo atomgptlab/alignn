@@ -11,6 +11,7 @@ import argparse
 import json
 import torch
 
+from alignn.checkpoint import load_checkpoint
 from alignn.models.alignn_atomwise_pure_smooth import (
     ALIGNNAtomWisePureSmooth, ALIGNNAtomWisePureSmoothConfig,
 )
@@ -32,8 +33,7 @@ def main():
     cfg = ALIGNNAtomWisePureSmoothConfig(**mcfg)
 
     model = ALIGNNAtomWisePureSmooth(cfg)
-    sd = torch.load(f"{args.model_dir}/best_model.pt", map_location="cpu",
-                    weights_only=False)
+    sd = load_checkpoint(f"{args.model_dir}/best_model.pt", map_location="cpu")
     if isinstance(sd, dict) and "model" in sd:
         sd = sd["model"]
     missing, unexpected = model.load_state_dict(sd, strict=False)

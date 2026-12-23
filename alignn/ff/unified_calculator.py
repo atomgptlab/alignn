@@ -43,6 +43,7 @@ from alignn.ff.calculators import (
     AlignnAtomwiseCalculator,
     ase_to_atoms,
 )
+from alignn.checkpoint import load_checkpoint
 from alignn.graphs import Graph
 from alignn.pretrained import (
     get_alignn2_model,
@@ -87,9 +88,7 @@ def _load_prop2_model(friendly, graph, device):
     cfg = _json.load(open(paths["config.json"]))
     model = ALIGNNAtomWisePure(ALIGNNAtomWisePureConfig(**cfg["model"]))
     model.load_state_dict(
-        torch.load(
-            paths["best_model.pt"], map_location=device, weights_only=False
-        )
+        load_checkpoint(paths["best_model.pt"], map_location=device)
     )
     model.to(device).eval()
     return {
